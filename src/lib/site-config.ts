@@ -22,6 +22,13 @@ export const siteConfig = {
     whatsapp: optional(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
     city: optional(process.env.NEXT_PUBLIC_CONTACT_CITY),
   },
+  /** Datos del responsable para el aviso de privacidad (LFPDPPP). */
+  legal: {
+    name: optional(process.env.NEXT_PUBLIC_LEGAL_NAME),
+    address: optional(process.env.NEXT_PUBLIC_LEGAL_ADDRESS),
+    privacyEmail: optional(process.env.NEXT_PUBLIC_PRIVACY_EMAIL),
+    lastUpdated: optional(process.env.NEXT_PUBLIC_PRIVACY_LAST_UPDATED),
+  },
   social: {
     linkedin: optional(process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN),
     facebook: optional(process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK),

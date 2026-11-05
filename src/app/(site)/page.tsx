@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { HeroSplit } from "@/components/home/hero-split";
 import {
   CapabilitiesSection,
-  FinalCta,
   IndustriesSection,
   MethodologySection,
   ProblemsSection,
   ProductsSection,
   ServicesSection,
 } from "@/components/home/sections";
-import { capabilities, industries, problems, processStages } from "@/data/home";
+import { FinalCta } from "@/components/shared/final-cta";
+import { capabilities, problems, processStages } from "@/data/home";
+import { industries } from "@/data/industries";
 import { products } from "@/data/products";
 import { services } from "@/data/services";
 

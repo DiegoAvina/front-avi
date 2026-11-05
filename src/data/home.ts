@@ -1,4 +1,4 @@
-import type { BusinessProblem, Capability, Industry, ProcessStage } from "@/types/content";
+import type { BusinessProblem, Capability, ProcessStage } from "@/types/content";
 
 export const capabilities: Capability[] = [
   {
@@ -62,37 +62,6 @@ export const problems: BusinessProblem[] = [
     solution: "Integramos tus sistemas mediante APIs para que compartan información automáticamente.",
     icon: "unplug",
     href: "/soluciones/integraciones",
-  },
-];
-
-export const industries: Industry[] = [
-  {
-    slug: "manufactura",
-    name: "Manufactura",
-    summary: "Visibilidad de producción, mantenimiento de equipos y control de materiales.",
-    challenges: ["Paros no planificados", "Trazabilidad de lotes", "Control de mermas"],
-    icon: "factory",
-  },
-  {
-    slug: "comercio",
-    name: "Comercio",
-    summary: "Ventas, inventario y canales digitales conectados en una sola operación.",
-    challenges: ["Inventario desalineado", "Venta en múltiples canales", "Seguimiento a clientes"],
-    icon: "store",
-  },
-  {
-    slug: "distribucion-logistica",
-    name: "Distribución y logística",
-    summary: "Seguimiento de pedidos, rutas y almacenes con información confiable.",
-    challenges: ["Estatus de entregas", "Control de almacenes", "Evidencias de entrega"],
-    icon: "truck",
-  },
-  {
-    slug: "servicios-profesionales",
-    name: "Servicios profesionales",
-    summary: "Gestión de proyectos, clientes y documentos sin depender del correo.",
-    challenges: ["Horas y rentabilidad", "Gestión documental", "Seguimiento comercial"],
-    icon: "briefcase",
   },
 ];
 

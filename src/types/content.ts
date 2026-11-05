@@ -57,6 +57,12 @@ export type BusinessProblem = {
 /** Estado comercial real del producto. Nunca se presenta un producto en desarrollo como disponible. */
 export type ProductStatus = "in_development" | "beta" | "available";
 
+/** Bloque título + descripción reutilizado en beneficios, módulos y enfoques. */
+export type Highlight = {
+  title: string;
+  description: string;
+};
+
 export type Product = {
   slug: string;
   name: string;
@@ -67,6 +73,12 @@ export type Product = {
   status: ProductStatus;
   icon: IconName;
   featured?: boolean;
+  /** Para quién está pensado. */
+  audience: string;
+  /** Problemas que resuelve, en lenguaje de negocio. */
+  problems: string[];
+  /** Módulos previstos (alcance planeado, no disponible aún). */
+  modules: Highlight[];
 };
 
 export type ServiceGroup = "software" | "automation_ai" | "infrastructure";
@@ -77,6 +89,25 @@ export type Service = {
   summary: string;
   group: ServiceGroup;
   icon: IconName;
+  headline: string;
+  description: string;
+  benefits: Highlight[];
+  includes: string[];
+  idealFor: string[];
+};
+
+export type Solution = {
+  slug: string;
+  name: string;
+  headline: string;
+  summary: string;
+  icon: IconName;
+  /** Señales de que la empresa tiene este problema. */
+  signals: string[];
+  approach: Highlight[];
+  outcomes: string[];
+  relatedServices: string[];
+  relatedProducts: string[];
 };
 
 export type Industry = {
@@ -85,6 +116,10 @@ export type Industry = {
   summary: string;
   challenges: string[];
   icon: IconName;
+  /** Cómo aplicamos tecnología en esta industria. */
+  applications: string[];
+  relatedServices: string[];
+  relatedProducts: string[];
 };
 
 export type ProcessStage = {

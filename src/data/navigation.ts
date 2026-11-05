@@ -1,29 +1,13 @@
 import type { NavItem, NavLink } from "@/types/content";
 import { products, getProductHref } from "./products";
 import { services, getServiceHref } from "./services";
+import { solutions, getSolutionHref } from "./solutions";
 
-export const solutionLinks: NavLink[] = [
-  {
-    label: "Automatización",
-    href: "/soluciones/automatizacion",
-    description: "Flujos de trabajo que avanzan sin capturas manuales.",
-  },
-  {
-    label: "Digitalización",
-    href: "/soluciones/digitalizacion",
-    description: "Procesos en papel y hojas de cálculo convertidos en sistemas.",
-  },
-  {
-    label: "Integraciones",
-    href: "/soluciones/integraciones",
-    description: "Sistemas conectados que comparten información.",
-  },
-  {
-    label: "Inteligencia empresarial",
-    href: "/soluciones/inteligencia-empresarial",
-    description: "Indicadores y tableros para decidir con datos.",
-  },
-];
+export const solutionLinks: NavLink[] = solutions.map((solution) => ({
+  label: solution.name,
+  href: getSolutionHref(solution.slug),
+  description: solution.headline,
+}));
 
 export const serviceLinks: NavLink[] = services.map((service) => ({
   label: service.name,
