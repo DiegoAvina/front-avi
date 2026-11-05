@@ -86,7 +86,13 @@ export function FormShell({
 
 function FormStatus({ state }: { state: SubmitState }) {
   const ref = useRef<HTMLDivElement>(null);
-  const visible = state === "success" || state === "unavailable" || state === "rejected" || state === "error";
+  const visible =
+    state === "success" ||
+    state === "unavailable" ||
+    state === "rejected" ||
+    state === "rate_limited" ||
+    state === "failed" ||
+    state === "error";
 
   useEffect(() => {
     if (visible) ref.current?.focus();
@@ -121,9 +127,25 @@ function FormStatus({ state }: { state: SubmitState }) {
               )}
             </StatusMessage>
           )}
-          {(state === "rejected" || state === "error") && (
+          {state === "rate_limited" && (
+            <StatusMessage tone="error" title="Recibimos demasiados envíos">
+              Por seguridad limitamos el número de solicitudes seguidas. Espera unos minutos e inténtalo de nuevo.
+            </StatusMessage>
+          )}
+          {(state === "rejected" || state === "failed" || state === "error") && (
             <StatusMessage tone="error" title="No pudimos procesar tu solicitud">
-              Ocurrió un problema al enviar el formulario. Espera unos segundos e inténtalo de nuevo.
+              Ocurrió un problema al enviar el formulario y tu información{" "}
+              <strong className="font-semibold">no se ha enviado</strong>. Espera unos segundos e inténtalo de nuevo.
+              {email && (
+                <>
+                  {" "}
+                  Si el problema continúa, escríbenos a{" "}
+                  <a href={`mailto:${email}`} className="font-semibold underline underline-offset-2">
+                    {email}
+                  </a>
+                  .
+                </>
+              )}
             </StatusMessage>
           )}
         </div>

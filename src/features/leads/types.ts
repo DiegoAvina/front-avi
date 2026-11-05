@@ -4,8 +4,12 @@ export type LeadActionResult =
   | { status: "invalid"; fieldErrors: Record<string, string[] | undefined> }
   /** Detectado como automatizado (honeypot o envío demasiado rápido). */
   | { status: "rejected" }
-  /** El canal de envío aún no está habilitado (fase 3) o no está disponible. */
-  | { status: "unavailable" };
+  /** El canal de envío no está configurado (falta API_URL o API_SERVICE_KEY). */
+  | { status: "unavailable" }
+  /** Demasiados envíos desde el mismo visitante o correo (HTTP 429 del backend). */
+  | { status: "rate_limited" }
+  /** El backend no respondió o respondió con un error inesperado. */
+  | { status: "failed" };
 
 /** Tiempo mínimo, en milisegundos, entre que se muestra el formulario y se envía. */
 export const MIN_FILL_TIME_MS = 3000;

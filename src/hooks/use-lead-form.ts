@@ -17,7 +17,7 @@ type UseLeadFormOptions<TSchema extends z.ZodType<FieldValues, FieldValues>> = {
 /**
  * Orquesta un formulario comercial:
  * - Validación en el navegador con el esquema Zod compartido.
- * - Marca de tiempo anti-bots al montar el formulario.
+ * - Marca de tiempo anti-bots y llave de idempotencia al montar el formulario.
  * - Llamada a la Server Action y traducción de su resultado a estados de UI.
  * - Errores del servidor reflejados en los campos correspondientes.
  */
@@ -39,6 +39,7 @@ export function useLeadForm<TSchema extends z.ZodType<FieldValues, FieldValues>>
 
   useEffect(() => {
     setValue("startedAt" as Path<z.input<TSchema>>, Date.now() as never);
+    setValue("submissionId" as Path<z.input<TSchema>>, newSubmissionId() as never);
   }, [setValue]);
 
   const onSubmit = form.handleSubmit(
@@ -52,6 +53,10 @@ export function useLeadForm<TSchema extends z.ZodType<FieldValues, FieldValues>>
           });
           focusFirstInvalid(event);
         }
+        // Un envío nuevo después de un éxito no debe tratarse como reintento del anterior.
+        if (result.status === "success") {
+          setValue("submissionId" as Path<z.input<TSchema>>, newSubmissionId() as never);
+        }
         setSubmitState(result.status);
       } catch {
         setSubmitState("error");
@@ -64,6 +69,16 @@ export function useLeadForm<TSchema extends z.ZodType<FieldValues, FieldValues>>
   );
 
   return { form, onSubmit, submitState };
+}
+
+/**
+ * Llave de idempotencia del envío: los reintentos del mismo envío la reutilizan
+ * y el backend no duplica la solicitud.
+ */
+function newSubmissionId(): string {
+  // `randomUUID` solo existe en contextos seguros (HTTPS o localhost).
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /**

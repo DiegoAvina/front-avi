@@ -28,7 +28,22 @@ async function submitLead(kind: LeadKind, input: unknown): Promise<LeadActionRes
   }
 
   const result = await deliverLead(kind, parsed.data);
-  return result.delivered ? { status: "success" } : { status: "unavailable" };
+  if (result.delivered) return { status: "success" };
+
+  switch (result.reason) {
+    case "not_configured":
+      return { status: "unavailable" };
+    case "rate_limited":
+      return { status: "rate_limited" };
+    case "invalid":
+      // El backend es la autoridad: un error en un campo que el formulario no
+      // muestra (p. ej. un producto que dejó de publicarse) se informa como falla.
+      return Object.keys(result.fieldErrors).some((field) => field !== "form")
+        ? { status: "invalid", fieldErrors: result.fieldErrors }
+        : { status: "failed" };
+    case "failed":
+      return { status: "failed" };
+  }
 }
 
 export async function submitContact(input: unknown) {

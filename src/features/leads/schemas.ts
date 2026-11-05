@@ -61,6 +61,14 @@ const baseFields = {
   website: z.string().max(0).optional().or(z.literal("")),
   /** Marca de tiempo en que se mostró el formulario (anti-bots). */
   startedAt: z.number().int().nonnegative().optional(),
+  /**
+   * Identificador único del envío, generado en el navegador. Se usa como llave
+   * de idempotencia en Laravel: un reintento no duplica la solicitud.
+   */
+  submissionId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{16,100}$/)
+    .optional(),
 };
 
 export const contactSchema = z.object({
