@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  PALETA DE MARCA — única fuente de verdad.
+ *  Para cambiar la identidad visual, edita solo este bloque.
+ *  Documentación: docs/02-sistema-de-diseno.md
+ * ─────────────────────────────────────────────────────────────
+ */
+:root {
+  --brand-primary: #102a43;
+  --brand-secondary: #176b9b;
+  --brand-accent: #36a9e1;
+  --brand-background: #f4f7fa;
+  --brand-surface: #ffffff;
+  --brand-text: #526579;
+  --brand-border: #e2e8f0;
+
+  --brand-muted: #eaf0f5;
+  --brand-success: #18744c;
+  --brand-warning: #955a00;
+  --brand-danger: #c0392b;
+
+  /* Tokens semánticos que consumen shadcn/ui y los componentes */
+  --background: var(--brand-background);
+  --foreground: var(--brand-primary);
+  --card: var(--brand-surface);
+  --card-foreground: var(--brand-primary);
+  --popover: var(--brand-surface);
+  --popover-foreground: var(--brand-primary);
+  --primary: var(--brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-secondary);
+  --secondary-foreground: #ffffff;
+  --muted: var(--brand-muted);
+  --muted-foreground: var(--brand-text);
+  /* En shadcn "accent" es el fondo sutil de hover en menús.
+     El acento de marca se expone como `highlight`. */
+  --accent: var(--brand-muted);
+  --accent-foreground: var(--brand-primary);
+  --highlight: var(--brand-accent);
+  --destructive: var(--brand-danger);
+  --success: var(--brand-success);
+  --warning: var(--brand-warning);
+  --border: var(--brand-border);
+  --input: #cbd5e1;
+  --ring: var(--brand-secondary);
+  --body: var(--brand-text);
+
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-body: var(--body);
+  --color-surface: var(--brand-surface);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-body antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-foreground;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Retícula geométrica tenue para hero y CTA */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(16 42 67 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(16 42 67 / 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .bg-grid-dark {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .type-display {
+    font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
+
+  .type-h2 {
+    font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .eyebrow {
+    @apply text-[0.8125rem] font-semibold tracking-[0.08em] text-secondary uppercase;
+  }
+}
