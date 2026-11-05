@@ -3,7 +3,7 @@ import { Container } from "@/components/layout/container";
 import { ProductCard } from "@/components/cards/product-card";
 import { FinalCta } from "@/components/shared/final-cta";
 import { PageHero } from "@/components/shared/page-hero";
-import { products } from "@/data/products";
+import { getProducts } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
@@ -13,7 +13,10 @@ export const metadata = buildMetadata({
   path: "/productos",
 });
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const products = await getProducts();
+  const allInDevelopment = products.length > 0 && products.every((product) => product.status === "in_development");
+
   return (
     <>
       <PageHero
@@ -30,14 +33,16 @@ export default function ProductsPage() {
             <h2 id="catalogo-title" className="type-h2">
               Catálogo
             </h2>
-            <p className="flex max-w-2xl items-start gap-3 rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed text-body">
-              <Info className="mt-0.5 size-4 shrink-0 text-secondary" aria-hidden="true" />
-              <span>
-                Todos nuestros productos se encuentran <strong className="font-semibold text-foreground">en desarrollo</strong>.
-                Las funcionalidades descritas corresponden al alcance previsto y pueden ajustarse. Únete al acceso anticipado
-                para conocerlos antes de su lanzamiento e influir en su diseño.
-              </span>
-            </p>
+            {allInDevelopment && (
+              <p className="flex max-w-2xl items-start gap-3 rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed text-body">
+                <Info className="mt-0.5 size-4 shrink-0 text-secondary" aria-hidden="true" />
+                <span>
+                  Todos nuestros productos se encuentran <strong className="font-semibold text-foreground">en desarrollo</strong>.
+                  Las funcionalidades descritas corresponden al alcance previsto y pueden ajustarse. Únete al acceso anticipado
+                  para conocerlos antes de su lanzamiento e influir en su diseño.
+                </span>
+              </p>
+            )}
           </div>
 
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">

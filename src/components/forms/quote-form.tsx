@@ -1,18 +1,20 @@
 "use client";
 
 import { submitQuote } from "@/features/leads/actions";
-import { budgetOptions, serviceOptions, timelineOptions } from "@/features/leads/options";
+import { budgetOptions, timelineOptions, type Option } from "@/features/leads/options";
 import { quoteSchema, type QuoteInput } from "@/features/leads/schemas";
 import { useLeadForm } from "@/hooks/use-lead-form";
 import { SelectField, TextareaField, TextField } from "./form-fields";
 import { FormShell } from "./form-shell";
 
 type QuoteFormProps = {
+  /** Servicios publicados (desde la API) más la opción "no definido". */
+  serviceOptions: Option[];
   /** Servicio preseleccionado (p. ej. desde la página de un servicio). */
   defaultService?: QuoteInput["service"];
 };
 
-export function QuoteForm({ defaultService }: QuoteFormProps) {
+export function QuoteForm({ serviceOptions, defaultService }: QuoteFormProps) {
   const { form, onSubmit, submitState } = useLeadForm({
     schema: quoteSchema,
     action: submitQuote,

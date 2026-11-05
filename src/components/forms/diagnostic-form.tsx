@@ -1,13 +1,18 @@
 "use client";
 
 import { submitDiagnostic } from "@/features/leads/actions";
-import { contactMethodOptions, diagnosticTopicOptions } from "@/features/leads/options";
+import { contactMethodOptions, type Option } from "@/features/leads/options";
 import { diagnosticSchema } from "@/features/leads/schemas";
 import { useLeadForm } from "@/hooks/use-lead-form";
 import { SelectField, TextareaField, TextField } from "./form-fields";
 import { FormShell } from "./form-shell";
 
-export function DiagnosticForm() {
+type DiagnosticFormProps = {
+  /** Soluciones publicadas (desde la API) más la opción "no estoy seguro". */
+  topicOptions: Option[];
+};
+
+export function DiagnosticForm({ topicOptions }: DiagnosticFormProps) {
   const { form, onSubmit, submitState } = useLeadForm({
     schema: diagnosticSchema,
     action: submitDiagnostic,
@@ -67,7 +72,7 @@ export function DiagnosticForm() {
         className="sm:col-span-2"
         label="Tema del diagnóstico"
         required
-        options={diagnosticTopicOptions}
+        options={topicOptions}
         registration={register("topic")}
         error={errors.topic}
       />

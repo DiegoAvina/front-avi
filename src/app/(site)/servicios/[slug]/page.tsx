@@ -5,26 +5,30 @@ import { CheckList, ContentSection, HighlightGrid } from "@/components/shared/co
 import { FinalCta } from "@/components/shared/final-cta";
 import { PageHero } from "@/components/shared/page-hero";
 import { RelatedServices } from "@/components/shared/related-content";
-import { getServiceBySlug, getServiceHref, serviceGroupLabel, services } from "@/data/services";
+import { RichText } from "@/components/shared/rich-text";
+import { getService, getServices } from "@/lib/content";
+import { serviceGroupLabel } from "@/lib/content-labels";
+import { getQuoteHref, getServiceHref } from "@/lib/routes";
 import { buildMetadata } from "@/lib/metadata";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const services = await getServices();
   return services.map((service) => ({ slug: service.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/servicios/[slug]">) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const service = await getService(slug);
   if (!service) return {};
-  return buildMetadata({ title: service.name, description: service.summary, path: getServiceHref(slug) });
+  return buildMetadata({ title: service.name, description: service.summary, path: getServiceHref(slug), seo: service.seo });
 }
 
 export default async function ServicePage({ params }: PageProps<"/servicios/[slug]">) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const [service, services] = await Promise.all([getService(slug), getServices()]);
   if (!service) notFound();
 
-  const quoteHref = `/solicitar-cotizacion?servicio=${service.slug}`;
+  const quoteHref = getQuoteHref(service.slug);
   const otherServices = services.filter((item) => item.group === service.group && item.slug !== service.slug);
   const related = (otherServices.length > 0 ? otherServices : services.filter((item) => item.slug !== service.slug))
     .slice(0, 3)
@@ -78,6 +82,12 @@ export default async function ServicePage({ params }: PageProps<"/servicios/[slu
       </section>
 
       <RelatedServices id="otros-servicios" eyebrow="También te puede interesar" title="Servicios complementarios" slugs={related} />
+
+      {service.bodyHtml && (
+        <ContentSection id="detalle-title" eyebrow="Detalle" title="Más información.">
+          <RichText html={service.bodyHtml} />
+        </ContentSection>
+      )}
 
       <FinalCta
         title="Hablemos de lo que tu empresa necesita."

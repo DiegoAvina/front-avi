@@ -1,10 +1,10 @@
-import { products } from "@/data/products";
-import { services } from "@/data/services";
-import { solutions } from "@/data/solutions";
-
 /**
- * Opciones de los formularios comerciales. Los `value` se validan en el servidor
- * con los mismos esquemas, por lo que solo se aceptan valores de estas listas.
+ * Opciones fijas de los formularios comerciales. Los `value` se validan en el
+ * servidor con los mismos esquemas, por lo que solo se aceptan valores de estas
+ * listas.
+ *
+ * Las opciones de catálogo (servicios, productos y soluciones) vienen de la
+ * API: ver `getFormCatalog()` en `src/lib/content.ts`.
  */
 export type Option = { value: string; label: string };
 
@@ -15,18 +15,6 @@ export const contactSubjectOptions = [
   { value: "alianzas", label: "Alianzas y proveedores" },
   { value: "otro", label: "Otro tema" },
 ] as const satisfies readonly Option[];
-
-export const serviceOptions = [
-  ...services.map((service) => ({ value: service.slug, label: service.name })),
-  { value: "no-definido", label: "Aún no lo tengo definido" },
-] satisfies Option[];
-
-export const productOptions = products.map((product) => ({ value: product.slug, label: product.name })) satisfies Option[];
-
-export const diagnosticTopicOptions = [
-  ...solutions.map((solution) => ({ value: solution.slug, label: solution.name })),
-  { value: "no-definido", label: "No estoy seguro, quiero orientación" },
-] satisfies Option[];
 
 export const budgetOptions = [
   { value: "por-definir", label: "Por definir" },

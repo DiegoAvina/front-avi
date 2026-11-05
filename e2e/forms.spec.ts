@@ -34,10 +34,10 @@ test.describe("formulario de contacto", () => {
     await expect(page.getByText("Ingresa un teléfono de 10 dígitos.")).toBeVisible();
   });
 
-  test("con datos válidos NO simula éxito: informa que el envío no está habilitado", async ({ page }) => {
+  test("con datos válidos registra la solicitud en Laravel", async ({ page }) => {
     await page.goto("/contacto");
     await page.getByLabel(/Nombre completo/).fill("Ana López");
-    await page.getByLabel(/Correo electrónico/).fill("ana@empresa.mx");
+    await page.getByLabel(/Correo electrónico/).fill(`ana.e2e.${Date.now()}@empresa.mx`);
     await page.getByLabel(/Teléfono/).fill("55 1234 5678");
     await page.getByLabel(/sobre qué quieres hablar/i).selectOption("proyecto");
     await page.getByLabel(/^Mensaje/).fill("Queremos automatizar el proceso de compras de la empresa.");
@@ -45,12 +45,8 @@ test.describe("formulario de contacto", () => {
     await waitMinFillTime(page);
     await page.getByRole("button", { name: "Enviar mensaje" }).click();
 
-    const status = page.getByRole("status");
-    await expect(status).toContainText("El envío en línea aún no está habilitado");
-    await expect(status).toContainText("no se ha enviado");
-    await expect(page.getByText("Recibimos tu solicitud")).toHaveCount(0);
-    // Los datos permanecen en el formulario.
-    await expect(page.getByLabel(/Nombre completo/)).toHaveValue("Ana López");
+    // El caso "API no configurada" (no simula éxito) se prueba en src/features/leads/delivery.test.ts.
+    await expect(page.getByRole("status")).toContainText("Recibimos tu solicitud");
   });
 
   test("el honeypot no es visible ni enfocable", async ({ page }) => {

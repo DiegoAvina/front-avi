@@ -5,9 +5,8 @@ import { CheckList } from "@/components/shared/content-blocks";
 import { FinalCta } from "@/components/shared/final-cta";
 import { Icon } from "@/components/shared/icon";
 import { PageHero } from "@/components/shared/page-hero";
-import { industries } from "@/data/industries";
-import { getProductHref, getProductsBySlugs } from "@/data/products";
-import { getServiceHref, getServicesBySlugs } from "@/data/services";
+import { getIndustries, getProducts, getServices } from "@/lib/content";
+import { getProductHref, getServiceHref } from "@/lib/routes";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
@@ -38,7 +37,14 @@ function LinkPills({ title, links }: { title: string; links: { label: string; hr
   );
 }
 
-export default function IndustriesPage() {
+/** Elementos del catálogo en el orden de los slugs relacionados. */
+function pick<T extends { slug: string }>(items: T[], slugs: string[]): T[] {
+  return slugs.map((slug) => items.find((item) => item.slug === slug)).filter((item): item is T => Boolean(item));
+}
+
+export default async function IndustriesPage() {
+  const [industries, services, products] = await Promise.all([getIndustries(), getServices(), getProducts()]);
+
   return (
     <>
       <PageHero
@@ -100,14 +106,14 @@ export default function IndustriesPage() {
                 <div className="mt-8 grid gap-6 border-t border-border pt-6 sm:grid-cols-2">
                   <LinkPills
                     title="Servicios"
-                    links={getServicesBySlugs(industry.relatedServices).map((service) => ({
+                    links={pick(services, industry.relatedServices).map((service) => ({
                       label: service.name,
                       href: getServiceHref(service.slug),
                     }))}
                   />
                   <LinkPills
                     title="Productos (en desarrollo)"
-                    links={getProductsBySlugs(industry.relatedProducts).map((product) => ({
+                    links={pick(products, industry.relatedProducts).map((product) => ({
                       label: product.name,
                       href: getProductHref(product.slug),
                     }))}

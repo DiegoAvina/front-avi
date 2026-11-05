@@ -4,9 +4,12 @@ const PORT = Number(process.env.E2E_PORT ?? 3300);
 const baseURL = `http://localhost:${PORT}`;
 
 /**
- * Pruebas E2E contra el build de producción (`npm run build` antes de ejecutar).
+ * Pruebas E2E contra el build de producción y la API real de Laravel.
+ * Ejecutar con `npm run test:e2e` (scripts/e2e.mjs prepara la base E2E,
+ * levanta Laravel y compila antes de llamar a Playwright).
  * En local usa el Chrome instalado (channel "chrome") para no descargar navegadores.
  */
+const chrome = { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" };
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -22,7 +25,15 @@ export default defineConfig({
   projects: [
     {
       name: "chrome",
-      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
+      testIgnore: /dynamic-content\.spec\.ts/,
+      use: chrome,
+    },
+    {
+      // Modifica contenido compartido: corre al final y en serie.
+      name: "dynamic-content",
+      testMatch: /dynamic-content\.spec\.ts/,
+      dependencies: ["chrome"],
+      use: chrome,
     },
   ],
   webServer: {

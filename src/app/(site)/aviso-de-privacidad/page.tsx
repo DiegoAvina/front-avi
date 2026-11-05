@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { buildMetadata } from "@/lib/metadata";
-import { siteConfig } from "@/lib/site-config";
+import { getSiteSettings } from "@/lib/content";
 
 /**
  * BORRADOR. Estructura base de aviso de privacidad integral conforme a la
@@ -33,8 +33,8 @@ const sections = [
   { id: "cambios", title: "9. Cambios al aviso de privacidad" },
 ];
 
-export default function PrivacyPage() {
-  const { legal, brandName } = siteConfig;
+export default async function PrivacyPage() {
+  const { legal, brandName } = await getSiteSettings();
   const responsible = legal.name ?? <Pending>Razón social del responsable</Pending>;
   const address = legal.address ?? <Pending>Domicilio del responsable</Pending>;
   const privacyEmail = legal.privacyEmail ? (

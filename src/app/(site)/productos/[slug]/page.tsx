@@ -6,31 +6,37 @@ import { ContentSection, HighlightGrid } from "@/components/shared/content-block
 import { FinalCta } from "@/components/shared/final-cta";
 import { PageHero } from "@/components/shared/page-hero";
 import { RelatedProducts } from "@/components/shared/related-content";
+import { RichText } from "@/components/shared/rich-text";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getDemoHref, getProductBySlug, getProductHref, productStatusCta, products } from "@/data/products";
+import { getProduct, getProducts } from "@/lib/content";
+import { productStatusCta } from "@/lib/content-labels";
+import { getDemoHref, getProductHref } from "@/lib/routes";
 import { buildMetadata } from "@/lib/metadata";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const products = await getProducts();
   return products.map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/productos/[slug]">) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProduct(slug);
   if (!product) return {};
   return buildMetadata({
     title: product.name,
     description: `${product.tagline} ${product.description}`,
     path: getProductHref(slug),
+    seo: product.seo,
   });
 }
 
 export default async function ProductPage({ params }: PageProps<"/productos/[slug]">) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const [product, products] = await Promise.all([getProduct(slug), getProducts()]);
   if (!product) notFound();
 
-  const inDevelopment = product.status !== "available";
+  const discontinued = product.status === "discontinued";
+  const inDevelopment = product.status === "in_development" || product.status === "beta";
   const related = products
     .filter((item) => item.slug !== product.slug)
     .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
@@ -56,6 +62,18 @@ export default async function ProductPage({ params }: PageProps<"/productos/[slu
           </div>
         }
       />
+
+      {discontinued && (
+        <Container className="pt-10">
+          <p className="flex items-start gap-3 rounded-lg border border-border bg-muted/40 p-4 text-sm leading-relaxed text-foreground">
+            <Info className="mt-0.5 size-4 shrink-0 text-body" aria-hidden="true" />
+            <span>
+              <strong className="font-semibold">Producto descontinuado.</strong> Ya no se comercializa. Si lo necesitas, te
+              orientamos sobre alternativas o desarrollo a medida.
+            </span>
+          </p>
+        </Container>
+      )}
 
       {inDevelopment && (
         <Container className="pt-10">
@@ -88,6 +106,12 @@ export default async function ProductPage({ params }: PageProps<"/productos/[slu
           </ul>
         </Container>
       </section>
+
+      {product.bodyHtml && (
+        <ContentSection id="detalle-title" eyebrow="Descripción" title="Conoce el producto.">
+          <RichText html={product.bodyHtml} />
+        </ContentSection>
+      )}
 
       <ContentSection
         id="modulos-title"

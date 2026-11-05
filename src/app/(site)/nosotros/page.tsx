@@ -7,7 +7,7 @@ import { FinalCta } from "@/components/shared/final-cta";
 import { PageHero } from "@/components/shared/page-hero";
 import { processStages } from "@/data/home";
 import { buildMetadata } from "@/lib/metadata";
-import { siteConfig } from "@/lib/site-config";
+import { getSiteSettings } from "@/lib/content";
 
 export const metadata = buildMetadata({
   title: "Nosotros",
@@ -54,12 +54,14 @@ const units = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { brandName } = await getSiteSettings();
+
   return (
     <>
       <PageHero
         breadcrumbs={[{ label: "Nosotros", href: "/nosotros" }]}
-        eyebrow={`Sobre ${siteConfig.brandName}`}
+        eyebrow={`Sobre ${brandName}`}
         title="Tecnología al servicio de empresas que quieren trabajar mejor."
         description="Ayudamos a pequeñas, medianas y grandes empresas a resolver problemas operativos con software, automatización e infraestructura confiable, y desarrollamos productos digitales para que más organizaciones accedan a herramientas profesionales."
       />

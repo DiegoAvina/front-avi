@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getProductHref } from "@/data/products";
+import { getProductHref } from "@/lib/routes";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Product } from "@/types/content";
 import { cn } from "@/lib/utils";

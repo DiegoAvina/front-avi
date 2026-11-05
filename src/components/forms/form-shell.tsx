@@ -6,7 +6,7 @@ import { AlertTriangle, CheckCircle2, Info, Loader2, Send } from "lucide-react";
 import type { FieldError, UseFormRegisterReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import type { SubmitState } from "@/hooks/use-lead-form";
-import { siteConfig } from "@/lib/site-config";
+import { useSiteSettings } from "@/components/providers/site-settings-provider";
 import { CheckboxField, HoneypotField } from "./form-fields";
 
 type FormShellProps = {
@@ -98,7 +98,7 @@ function FormStatus({ state }: { state: SubmitState }) {
     if (visible) ref.current?.focus();
   }, [visible, state]);
 
-  const email = siteConfig.contact.email;
+  const email = useSiteSettings().contactEmail;
 
   return (
     <div aria-live="polite" className="empty:hidden">

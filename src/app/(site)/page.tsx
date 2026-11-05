@@ -10,15 +10,14 @@ import {
 } from "@/components/home/sections";
 import { FinalCta } from "@/components/shared/final-cta";
 import { capabilities, problems, processStages } from "@/data/home";
-import { industries } from "@/data/industries";
-import { products } from "@/data/products";
-import { services } from "@/data/services";
+import { getIndustries, getProducts, getServices } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [products, services, industries] = await Promise.all([getProducts(), getServices(), getIndustries()]);
   const featuredProducts = products.filter((product) => product.featured);
 
   return (

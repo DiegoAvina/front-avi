@@ -2,7 +2,7 @@ import { Container } from "@/components/layout/container";
 import { SolutionCard } from "@/components/cards/solution-card";
 import { FinalCta } from "@/components/shared/final-cta";
 import { PageHero } from "@/components/shared/page-hero";
-import { solutions } from "@/data/solutions";
+import { getSolutions } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
@@ -12,14 +12,16 @@ export const metadata = buildMetadata({
   path: "/soluciones",
 });
 
-export default function SolutionsPage() {
+export default async function SolutionsPage() {
+  const solutions = await getSolutions();
+
   return (
     <>
       <PageHero
         breadcrumbs={[{ label: "Soluciones", href: "/soluciones" }]}
         eyebrow="Soluciones"
         title="Partimos del problema, no de la tecnología."
-        description="Agrupamos nuestra experiencia en cuatro líneas de solución. Cada una combina consultoría, desarrollo e implementación para atender un tipo de problema operativo concreto."
+        description="Agrupamos nuestra experiencia en líneas de solución. Cada una combina consultoría, desarrollo e implementación para atender un tipo de problema operativo concreto."
         primaryAction={{ label: "Agendar un diagnóstico", href: "/agendar-diagnostico" }}
       />
 

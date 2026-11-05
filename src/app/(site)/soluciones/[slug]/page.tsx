@@ -5,23 +5,26 @@ import { CheckList, ContentSection, HighlightGrid } from "@/components/shared/co
 import { FinalCta } from "@/components/shared/final-cta";
 import { PageHero } from "@/components/shared/page-hero";
 import { RelatedProducts, RelatedServices } from "@/components/shared/related-content";
-import { getSolutionBySlug, getSolutionHref, solutions } from "@/data/solutions";
+import { RichText } from "@/components/shared/rich-text";
+import { getSolution, getSolutions } from "@/lib/content";
+import { getSolutionHref } from "@/lib/routes";
 import { buildMetadata } from "@/lib/metadata";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const solutions = await getSolutions();
   return solutions.map((solution) => ({ slug: solution.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/soluciones/[slug]">) {
   const { slug } = await params;
-  const solution = getSolutionBySlug(slug);
+  const solution = await getSolution(slug);
   if (!solution) return {};
-  return buildMetadata({ title: solution.name, description: solution.summary, path: getSolutionHref(slug) });
+  return buildMetadata({ title: solution.name, description: solution.summary, path: getSolutionHref(slug), seo: solution.seo });
 }
 
 export default async function SolutionPage({ params }: PageProps<"/soluciones/[slug]">) {
   const { slug } = await params;
-  const solution = getSolutionBySlug(slug);
+  const solution = await getSolution(slug);
   if (!solution) notFound();
 
   return (
@@ -77,6 +80,12 @@ export default async function SolutionPage({ params }: PageProps<"/soluciones/[s
 
       <RelatedServices id="servicios-relacionados" title="Servicios que intervienen en esta solución" slugs={solution.relatedServices} />
       <RelatedProducts id="productos-relacionados" title="Productos que complementan esta solución" slugs={solution.relatedProducts} />
+
+      {solution.bodyHtml && (
+        <ContentSection id="detalle-title" eyebrow="Detalle" title="Más información.">
+          <RichText html={solution.bodyHtml} />
+        </ContentSection>
+      )}
 
       <FinalCta
         title="Revisemos juntos tu caso."

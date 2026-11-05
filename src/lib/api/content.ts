@@ -1,18 +1,23 @@
 import "server-only";
-import type { Highlight, IconName, Industry, Product, ProductStatus, Service, ServiceGroup, Solution } from "@/types/content";
-import { apiGetAll, apiGetOrNull } from "./client";
+import type { Highlight, IconName, Industry, Product, ProductStatus, Seo, Service, ServiceGroup, Solution } from "@/types/content";
+import { apiGet, apiGetAll, apiGetOrNull } from "./client";
 
 /**
- * Lectura del contenido público desde Laravel, convertida a los mismos tipos
- * que usa hoy `src/data`. Al migrar las páginas basta con cambiar el origen
- * de los datos: los componentes no cambian.
+ * Lectura del contenido público desde Laravel, convertida a los tipos del
+ * frontend (`src/types/content.ts`). Sin caché: la caché vive en `src/lib/content.ts`.
  */
 
 type ApiRelated = { slug: string; name: string };
 
 type ApiCategory = { slug: string; name: string; type: "product" | "article"; description: string | null };
 
-export type ApiProduct = {
+type ApiMedia = {
+  body_html?: string | null;
+  image_url?: string | null;
+  seo?: Seo | null;
+};
+
+export type ApiProduct = ApiMedia & {
   slug: string;
   name: string;
   category: ApiCategory | null;
@@ -27,7 +32,7 @@ export type ApiProduct = {
   modules: Highlight[];
 };
 
-export type ApiService = {
+export type ApiService = ApiMedia & {
   slug: string;
   name: string;
   group: ServiceGroup;
@@ -40,7 +45,7 @@ export type ApiService = {
   ideal_for: string[];
 };
 
-export type ApiSolution = {
+export type ApiSolution = ApiMedia & {
   slug: string;
   name: string;
   headline: string | null;
@@ -53,7 +58,7 @@ export type ApiSolution = {
   related_products: ApiRelated[];
 };
 
-export type ApiIndustry = {
+export type ApiIndustry = ApiMedia & {
   slug: string;
   name: string;
   summary: string;
@@ -68,23 +73,50 @@ export type Article = {
   slug: string;
   title: string;
   excerpt: string;
-  body?: string;
-  coverImage: string | null;
+  bodyHtml?: string | null;
+  coverImageUrl: string | null;
   category: { slug: string; name: string } | null;
   author: string | null;
   publishedAt: string | null;
+  seo: Seo | null;
 };
 
 type ApiArticle = {
   slug: string;
   title: string;
   excerpt: string;
-  body?: string;
-  cover_image: string | null;
+  body_html?: string | null;
+  cover_image_url: string | null;
   category?: ApiCategory | null;
   author?: string | null;
   published_at: string | null;
+  seo?: Seo | null;
 };
+
+/** Claves públicas de `GET /api/v1/settings/public` (null = no capturado). */
+export type ApiPublicSettings = Record<
+  | "brand_name"
+  | "brand_logo"
+  | "brand_description"
+  | "contact_email"
+  | "contact_phone"
+  | "whatsapp_number"
+  | "contact_city"
+  | "address"
+  | "social_linkedin"
+  | "social_facebook"
+  | "social_instagram"
+  | "social_youtube"
+  | "seo_title"
+  | "seo_description"
+  | "seo_image"
+  | "footer_text"
+  | "legal_name"
+  | "legal_address"
+  | "privacy_email"
+  | "privacy_last_updated",
+  string | null
+>;
 
 /** Ícono por defecto si el contenido no define uno. */
 const FALLBACK_ICON: IconName = "boxes";
@@ -106,6 +138,9 @@ export function toProduct(item: ApiProduct): Product {
     audience: item.audience ?? "",
     problems: item.problems,
     modules: item.modules,
+    bodyHtml: item.body_html ?? null,
+    imageUrl: item.image_url ?? null,
+    seo: item.seo ?? null,
   };
 }
 
@@ -121,6 +156,9 @@ export function toService(item: ApiService): Service {
     benefits: item.benefits,
     includes: item.includes,
     idealFor: item.ideal_for,
+    bodyHtml: item.body_html ?? null,
+    imageUrl: item.image_url ?? null,
+    seo: item.seo ?? null,
   };
 }
 
@@ -136,6 +174,9 @@ export function toSolution(item: ApiSolution): Solution {
     outcomes: item.outcomes,
     relatedServices: slugs(item.related_services),
     relatedProducts: slugs(item.related_products),
+    bodyHtml: item.body_html ?? null,
+    imageUrl: item.image_url ?? null,
+    seo: item.seo ?? null,
   };
 }
 
@@ -149,6 +190,8 @@ export function toIndustry(item: ApiIndustry): Industry {
     applications: item.applications,
     relatedServices: slugs(item.related_services),
     relatedProducts: slugs(item.related_products),
+    imageUrl: item.image_url ?? null,
+    seo: item.seo ?? null,
   };
 }
 
@@ -157,11 +200,12 @@ export function toArticle(item: ApiArticle): Article {
     slug: item.slug,
     title: item.title,
     excerpt: item.excerpt,
-    body: item.body,
-    coverImage: item.cover_image,
+    bodyHtml: item.body_html ?? null,
+    coverImageUrl: item.cover_image_url,
     category: item.category ? { slug: item.category.slug, name: item.category.name } : null,
     author: item.author ?? null,
     publishedAt: item.published_at,
+    seo: item.seo ?? null,
   };
 }
 
@@ -203,4 +247,8 @@ export async function fetchArticles(): Promise<Article[]> {
 export async function fetchArticle(slug: string): Promise<Article | null> {
   const item = await apiGetOrNull<ApiArticle>(`articles/${encodeURIComponent(slug)}`);
   return item ? toArticle(item) : null;
+}
+
+export async function fetchPublicSettings(): Promise<ApiPublicSettings> {
+  return (await apiGet<ApiPublicSettings>("settings/public")).data;
 }

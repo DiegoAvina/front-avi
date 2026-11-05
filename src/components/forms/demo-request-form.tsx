@@ -1,18 +1,20 @@
 "use client";
 
 import { submitDemo } from "@/features/leads/actions";
-import { companySizeOptions, productOptions } from "@/features/leads/options";
+import { companySizeOptions, type Option } from "@/features/leads/options";
 import { demoSchema, type DemoInput } from "@/features/leads/schemas";
 import { useLeadForm } from "@/hooks/use-lead-form";
 import { SelectField, TextareaField, TextField } from "./form-fields";
 import { FormShell } from "./form-shell";
 
 type DemoRequestFormProps = {
+  /** Productos publicados (desde la API). */
+  productOptions: Option[];
   /** Producto preseleccionado (p. ej. desde /solicitar-demo?producto=crm). */
   defaultProduct?: DemoInput["product"];
 };
 
-export function DemoRequestForm({ defaultProduct }: DemoRequestFormProps) {
+export function DemoRequestForm({ productOptions, defaultProduct }: DemoRequestFormProps) {
   const { form, onSubmit, submitState } = useLeadForm({
     schema: demoSchema,
     action: submitDemo,

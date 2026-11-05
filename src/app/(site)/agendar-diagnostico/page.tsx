@@ -1,6 +1,7 @@
 import { DiagnosticForm } from "@/components/forms/diagnostic-form";
 import { CheckList } from "@/components/shared/content-blocks";
 import { FormPageLayout } from "@/components/shared/form-page-layout";
+import { getFormCatalog } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
@@ -16,7 +17,9 @@ const outcomes = [
   "Recomendaciones de siguiente paso, aunque no trabajemos juntos",
 ];
 
-export default function DiagnosticPage() {
+export default async function DiagnosticPage() {
+  const { diagnosticTopics } = await getFormCatalog();
+
   return (
     <FormPageLayout
       breadcrumb="Agendar diagnóstico"
@@ -35,7 +38,7 @@ export default function DiagnosticPage() {
         </div>
       }
     >
-      <DiagnosticForm />
+      <DiagnosticForm topicOptions={diagnosticTopics} />
     </FormPageLayout>
   );
 }

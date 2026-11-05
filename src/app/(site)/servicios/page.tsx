@@ -3,7 +3,8 @@ import { ServiceCard } from "@/components/cards/service-card";
 import { FinalCta } from "@/components/shared/final-cta";
 import { PageHero } from "@/components/shared/page-hero";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { serviceGroupLabel, services } from "@/data/services";
+import { getServices } from "@/lib/content";
+import { serviceGroupLabel } from "@/lib/content-labels";
 import { buildMetadata } from "@/lib/metadata";
 import type { ServiceGroup } from "@/types/content";
 
@@ -22,7 +23,9 @@ const groupDescriptions: Record<ServiceGroup, string> = {
 
 const groups = Object.keys(serviceGroupLabel) as ServiceGroup[];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getServices();
+
   return (
     <>
       <PageHero

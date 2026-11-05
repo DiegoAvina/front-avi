@@ -4,18 +4,28 @@ import {
   companySizeOptions,
   contactMethodOptions,
   contactSubjectOptions,
-  diagnosticTopicOptions,
   optionValues,
-  productOptions,
-  serviceOptions,
   timelineOptions,
 } from "./options";
 
 /**
  * Esquemas de validación compartidos entre el navegador (React Hook Form)
- * y el servidor (Server Action). En la fase 4, Laravel volverá a validar
- * con Form Requests equivalentes: la validación del backend es la autoridad.
+ * y el servidor (Server Action). Laravel vuelve a validar con Form Requests
+ * equivalentes: la validación del backend es la autoridad.
  */
+
+/**
+ * Elemento del catálogo (servicio, producto o solución). Aquí solo se valida
+ * el formato del slug; que exista y esté publicado lo valida Laravel, y su
+ * error se muestra en el mismo campo.
+ */
+const catalogSlug = (message: string) =>
+  z
+    .string({ error: message })
+    .trim()
+    .min(1, { error: message, abort: true })
+    .max(180, { error: message })
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: message });
 
 const requiredText = (label: string, min: number, max: number) =>
   z
@@ -80,7 +90,7 @@ export const contactSchema = z.object({
 export const quoteSchema = z.object({
   ...baseFields,
   company: requiredText("el nombre de tu empresa", 2, 160),
-  service: choice(optionValues(serviceOptions), "Selecciona el servicio que te interesa."),
+  service: catalogSlug("Selecciona el servicio que te interesa."),
   budget: choice(optionValues(budgetOptions), "Selecciona un rango de presupuesto."),
   timeline: choice(optionValues(timelineOptions), "Selecciona cuándo te gustaría comenzar."),
   message: requiredText("una descripción del proyecto", 30, 3000),
@@ -89,7 +99,7 @@ export const quoteSchema = z.object({
 export const demoSchema = z.object({
   ...baseFields,
   company: requiredText("el nombre de tu empresa", 2, 160),
-  product: choice(optionValues(productOptions), "Selecciona el producto que te interesa."),
+  product: catalogSlug("Selecciona el producto que te interesa."),
   companySize: choice(optionValues(companySizeOptions), "Selecciona el tamaño de tu empresa."),
   role: optionalText(120),
   message: optionalText(1500),
@@ -98,7 +108,7 @@ export const demoSchema = z.object({
 export const diagnosticSchema = z.object({
   ...baseFields,
   company: requiredText("el nombre de tu empresa", 2, 160),
-  topic: choice(optionValues(diagnosticTopicOptions), "Selecciona el tema del diagnóstico."),
+  topic: catalogSlug("Selecciona el tema del diagnóstico."),
   contactMethod: choice(optionValues(contactMethodOptions), "Selecciona cómo prefieres reunirte."),
   availability: optionalText(300),
   message: requiredText("una breve descripción de la situación", 20, 2000),

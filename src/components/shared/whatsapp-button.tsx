@@ -1,18 +1,19 @@
 import { MessageCircle } from "lucide-react";
-import { whatsappHref } from "@/lib/site-config";
+import { getSiteSettings, whatsappHref } from "@/lib/content";
 
 type WhatsAppButtonProps = {
   message?: string;
 };
 
 /**
- * Botón flotante de WhatsApp. Solo se renderiza si
- * NEXT_PUBLIC_WHATSAPP_NUMBER está configurado.
+ * Botón flotante de WhatsApp. Solo se renderiza si el número de WhatsApp
+ * está capturado en la configuración del panel.
  */
-export function WhatsAppButton({
+export async function WhatsAppButton({
   message = "Hola, me gustaría recibir información sobre sus soluciones.",
 }: WhatsAppButtonProps) {
-  const href = whatsappHref(message);
+  const { contact } = await getSiteSettings();
+  const href = whatsappHref(contact.whatsapp, message);
   if (!href) return null;
 
   return (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { IconBadge } from "@/components/shared/icon";
-import { getServiceHref } from "@/data/services";
+import { getServiceHref } from "@/lib/routes";
 import type { Service } from "@/types/content";
 import { cn } from "@/lib/utils";
 

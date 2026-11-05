@@ -1,16 +1,30 @@
-import { products } from "../src/data/products";
-import { services } from "../src/data/services";
-import { solutions } from "../src/data/solutions";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/**
+ * Las pruebas E2E corren contra una base sembrada con el contenido inicial
+ * de Laravel (`backend/database/seeders/data/*.json`), así que las rutas de
+ * detalle se derivan de esos mismos archivos.
+ */
+const seedDir = join(__dirname, "..", "..", "backend", "database", "seeders", "data");
+const slugs = (name: string): string[] =>
+  (JSON.parse(readFileSync(join(seedDir, `${name}.json`), "utf8")) as { slug: string }[]).map((item) => item.slug);
+
+export const seededSlugs = {
+  products: slugs("products"),
+  services: slugs("services"),
+  solutions: slugs("solutions"),
+};
 
 /** Todas las rutas públicas que exige el alcance del sitio. */
 export const publicRoutes = [
   "/",
   "/soluciones",
-  ...solutions.map((solution) => `/soluciones/${solution.slug}`),
+  ...seededSlugs.solutions.map((slug) => `/soluciones/${slug}`),
   "/productos",
-  ...products.map((product) => `/productos/${product.slug}`),
+  ...seededSlugs.products.map((slug) => `/productos/${slug}`),
   "/servicios",
-  ...services.map((service) => `/servicios/${service.slug}`),
+  ...seededSlugs.services.map((slug) => `/servicios/${slug}`),
   "/industrias",
   "/nosotros",
   "/recursos",

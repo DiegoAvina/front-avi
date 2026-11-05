@@ -1,10 +1,4 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { industries } from "@/data/industries";
-import { products } from "@/data/products";
-import { services } from "@/data/services";
-import { solutions } from "@/data/solutions";
 
 vi.mock("server-only", () => ({}));
 
@@ -61,6 +55,24 @@ describe("cliente de contenido", () => {
       audience: "Comercios.",
       problems: ["Existencias que no coinciden."],
       modules: [{ title: "Movimientos", description: "Entradas y salidas." }],
+      bodyHtml: null,
+      imageUrl: null,
+      seo: null,
+    });
+  });
+
+  it("conserva la descripción detallada, la imagen y el SEO administrados", () => {
+    const product = toProduct({
+      ...apiProduct,
+      body_html: "<p>Detalle</p>\n",
+      image_url: "http://api.test/storage/products/foto.webp",
+      seo: { title: "Título SEO", description: "Descripción SEO" },
+    } as never);
+
+    expect(product).toMatchObject({
+      bodyHtml: "<p>Detalle</p>\n",
+      imageUrl: "http://api.test/storage/products/foto.webp",
+      seo: { title: "Título SEO", description: "Descripción SEO" },
     });
   });
 
@@ -118,25 +130,5 @@ describe("cliente de contenido", () => {
     const solution = await fetchSolution("automatizacion");
     expect(solution?.relatedServices).toEqual(["desarrollo-software"]);
     expect(solution?.headline).toBe("");
-  });
-});
-
-/**
- * Mientras las páginas sigan leyendo `src/data`, el contenido sembrado en
- * Laravel debe ser idéntico para que no existan dos versiones (riesgo R4).
- */
-describe("contrato con los seeders de Laravel", () => {
-  const seed = (name: string) =>
-    JSON.parse(
-      readFileSync(fileURLToPath(new URL(`../../../../backend/database/seeders/data/${name}.json`, import.meta.url)), "utf8"),
-    );
-
-  it.each([
-    ["products", products],
-    ["services", services],
-    ["solutions", solutions],
-    ["industries", industries],
-  ])("%s coincide con src/data", (name, data) => {
-    expect(seed(name)).toEqual(JSON.parse(JSON.stringify(data)));
   });
 });

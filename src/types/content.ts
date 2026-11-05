@@ -55,7 +55,13 @@ export type BusinessProblem = {
 };
 
 /** Estado comercial real del producto. Nunca se presenta un producto en desarrollo como disponible. */
-export type ProductStatus = "in_development" | "beta" | "available";
+export type ProductStatus = "in_development" | "beta" | "available" | "discontinued";
+
+/** SEO por página administrado en el panel. */
+export type Seo = {
+  title?: string | null;
+  description?: string | null;
+};
 
 /** Bloque título + descripción reutilizado en beneficios, módulos y enfoques. */
 export type Highlight = {
@@ -79,6 +85,10 @@ export type Product = {
   problems: string[];
   /** Módulos previstos (alcance planeado, no disponible aún). */
   modules: Highlight[];
+  /** Descripción detallada en HTML seguro (generado por la API desde Markdown). */
+  bodyHtml?: string | null;
+  imageUrl?: string | null;
+  seo?: Seo | null;
 };
 
 export type ServiceGroup = "software" | "automation_ai" | "infrastructure";
@@ -94,6 +104,10 @@ export type Service = {
   benefits: Highlight[];
   includes: string[];
   idealFor: string[];
+  /** Descripción detallada en HTML seguro (generado por la API desde Markdown). */
+  bodyHtml?: string | null;
+  imageUrl?: string | null;
+  seo?: Seo | null;
 };
 
 export type Solution = {
@@ -108,6 +122,10 @@ export type Solution = {
   outcomes: string[];
   relatedServices: string[];
   relatedProducts: string[];
+  /** Descripción detallada en HTML seguro (generado por la API desde Markdown). */
+  bodyHtml?: string | null;
+  imageUrl?: string | null;
+  seo?: Seo | null;
 };
 
 export type Industry = {
@@ -120,6 +138,8 @@ export type Industry = {
   applications: string[];
   relatedServices: string[];
   relatedProducts: string[];
+  imageUrl?: string | null;
+  seo?: Seo | null;
 };
 
 export type ProcessStage = {

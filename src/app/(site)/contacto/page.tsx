@@ -3,7 +3,7 @@ import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactForm } from "@/components/forms/contact-form";
 import { FormPageLayout } from "@/components/shared/form-page-layout";
 import { buildMetadata } from "@/lib/metadata";
-import { siteConfig, whatsappHref } from "@/lib/site-config";
+import { getSiteSettings, whatsappHref } from "@/lib/content";
 
 export const metadata = buildMetadata({
   title: "Contacto",
@@ -17,9 +17,10 @@ const otherRequests = [
   { label: "Agendar un diagnóstico", href: "/agendar-diagnostico" },
 ];
 
-export default function ContactPage() {
-  const { email, phone, city } = siteConfig.contact;
-  const whatsapp = whatsappHref("Hola, me gustaría recibir información sobre sus soluciones.");
+export default async function ContactPage() {
+  const { contact } = await getSiteSettings();
+  const { email, phone, city } = contact;
+  const whatsapp = whatsappHref(contact.whatsapp, "Hola, me gustaría recibir información sobre sus soluciones.");
   const channels = [
     email && { icon: Mail, label: "Correo", value: email, href: `mailto:${email}` },
     phone && { icon: Phone, label: "Teléfono", value: phone, href: `tel:${phone.replace(/\s/g, "")}` },

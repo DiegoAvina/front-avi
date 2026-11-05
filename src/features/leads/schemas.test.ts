@@ -87,8 +87,13 @@ describe("quoteSchema", () => {
     expect(companyIssues.map((issue) => issue.message)).toEqual(["Ingresa el nombre de tu empresa."]);
   });
 
-  it("solo acepta servicios existentes", () => {
-    expect(quoteSchema.safeParse({ ...valid, service: "servicio-falso" }).success).toBe(false);
+  // El catálogo vive en Laravel: aquí solo se valida el formato del slug.
+  // Que el servicio exista y esté publicado lo valida el backend (422 en el mismo campo).
+  it("exige un servicio con formato de slug válido", () => {
+    expect(quoteSchema.safeParse({ ...valid, service: "" }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...valid, service: "Servicio Falso" }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...valid, service: "../admin" }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...valid, service: "no-definido" }).success).toBe(true);
   });
 });
 
@@ -99,8 +104,9 @@ describe("demoSchema", () => {
     expect(demoSchema.safeParse(valid).success).toBe(true);
   });
 
-  it("solo acepta productos del catálogo", () => {
-    expect(errorsOf(demoSchema.safeParse({ ...valid, product: "erp" })).product).toBe(
+  it("exige un producto con formato de slug válido", () => {
+    expect(errorsOf(demoSchema.safeParse({ ...valid, product: "" })).product).toBe("Selecciona el producto que te interesa.");
+    expect(errorsOf(demoSchema.safeParse({ ...valid, product: "<script>" })).product).toBe(
       "Selecciona el producto que te interesa.",
     );
   });

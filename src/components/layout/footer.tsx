@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { commercialLinks, companyLinks, legalLinks, productLinks, serviceLinks, solutionLinks } from "@/data/navigation";
-import { siteConfig } from "@/lib/site-config";
+import { commercialLinks, companyLinks, getNavigation, getSiteSettings, legalLinks } from "@/lib/content";
 import type { NavLink } from "@/types/content";
 import { FacebookIcon, InstagramIcon, LinkedInIcon, YouTubeIcon } from "@/components/shared/social-icons";
 import { Container } from "./container";
@@ -31,8 +30,11 @@ function FooterColumn({ title, links }: { title: string; links: NavLink[] }) {
   );
 }
 
-export function Footer() {
-  const { contact, social, brandName } = siteConfig;
+export async function Footer() {
+  const [navigation, { contact, social, brandName, description, footerText }] = await Promise.all([
+    getNavigation(),
+    getSiteSettings(),
+  ]);
   const activeSocial = socialNetworks.filter((network) => social[network.key]);
 
   return (
@@ -41,7 +43,7 @@ export function Footer() {
         <div className="lg:col-span-4">
           <Logo tone="inverse" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
-            Soluciones IT y productos digitales para que las empresas trabajen mejor, optimicen recursos y crezcan.
+            {description}
           </p>
 
           {(contact.email || contact.phone || contact.city) && (
@@ -91,18 +93,16 @@ export function Footer() {
         </div>
 
         <nav aria-label="Navegación del pie de página" className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-8">
-          <FooterColumn title="Soluciones" links={solutionLinks} />
-          <FooterColumn title="Servicios IT" links={serviceLinks} />
-          <FooterColumn title="Productos" links={productLinks} />
+          <FooterColumn title="Soluciones" links={navigation.solutions} />
+          <FooterColumn title="Servicios IT" links={navigation.services} />
+          <FooterColumn title="Productos" links={navigation.products} />
           <FooterColumn title="Empresa" links={[...companyLinks, ...commercialLinks]} />
         </nav>
       </Container>
 
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-3 py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {brandName}. Todos los derechos reservados.
-          </p>
+          <p>{footerText ?? `© ${brandName}. Todos los derechos reservados.`}</p>
           <ul className="flex gap-6">
             {legalLinks.map((link) => (
               <li key={link.href}>

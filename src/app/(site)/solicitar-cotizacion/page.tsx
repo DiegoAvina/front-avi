@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { QuoteForm } from "@/components/forms/quote-form";
 import { QuoteFormFromUrl } from "@/components/forms/preselected-forms";
 import { FormPageLayout, NextSteps } from "@/components/shared/form-page-layout";
+import { getFormCatalog } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
@@ -16,7 +17,9 @@ const steps = [
   { title: "Propuesta formal", description: "Recibes una propuesta con alcance, entregables, cronograma y costos." },
 ];
 
-export default function QuotePage() {
+export default async function QuotePage() {
+  const { services } = await getFormCatalog();
+
   return (
     <FormPageLayout
       breadcrumb="Solicitar cotización"
@@ -27,8 +30,8 @@ export default function QuotePage() {
       aside={<NextSteps steps={steps} />}
     >
       {/* El servicio puede preseleccionarse con ?servicio=<slug> */}
-      <Suspense fallback={<QuoteForm />}>
-        <QuoteFormFromUrl />
+      <Suspense fallback={<QuoteForm serviceOptions={services} />}>
+        <QuoteFormFromUrl serviceOptions={services} />
       </Suspense>
     </FormPageLayout>
   );

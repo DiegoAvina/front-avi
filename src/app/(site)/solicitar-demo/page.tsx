@@ -3,6 +3,7 @@ import { Info } from "lucide-react";
 import { DemoRequestForm } from "@/components/forms/demo-request-form";
 import { DemoRequestFormFromUrl } from "@/components/forms/preselected-forms";
 import { FormPageLayout, NextSteps } from "@/components/shared/form-page-layout";
+import { getFormCatalog } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
@@ -20,7 +21,9 @@ const steps = [
   },
 ];
 
-export default function DemoPage() {
+export default async function DemoPage() {
+  const { products } = await getFormCatalog();
+
   return (
     <FormPageLayout
       breadcrumb="Solicitar demostración"
@@ -42,8 +45,8 @@ export default function DemoPage() {
       }
     >
       {/* El producto puede preseleccionarse con ?producto=<slug> */}
-      <Suspense fallback={<DemoRequestForm />}>
-        <DemoRequestFormFromUrl />
+      <Suspense fallback={<DemoRequestForm productOptions={products} />}>
+        <DemoRequestFormFromUrl productOptions={products} />
       </Suspense>
     </FormPageLayout>
   );

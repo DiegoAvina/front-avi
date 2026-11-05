@@ -1,7 +1,6 @@
 import { ProductCard } from "@/components/cards/product-card";
 import { ServiceCard } from "@/components/cards/service-card";
-import { getProductsBySlugs } from "@/data/products";
-import { getServicesBySlugs } from "@/data/services";
+import { getProductsBySlugs, getServicesBySlugs } from "@/lib/content";
 import { ContentSection } from "./content-blocks";
 
 type RelatedProps = {
@@ -11,8 +10,8 @@ type RelatedProps = {
   slugs: string[];
 };
 
-export function RelatedServices({ id, title, eyebrow = "Servicios relacionados", slugs }: RelatedProps) {
-  const items = getServicesBySlugs(slugs);
+export async function RelatedServices({ id, title, eyebrow = "Servicios relacionados", slugs }: RelatedProps) {
+  const items = await getServicesBySlugs(slugs);
   if (items.length === 0) return null;
 
   return (
@@ -28,8 +27,8 @@ export function RelatedServices({ id, title, eyebrow = "Servicios relacionados",
   );
 }
 
-export function RelatedProducts({ id, title, eyebrow = "Productos relacionados", slugs }: RelatedProps) {
-  const items = getProductsBySlugs(slugs);
+export async function RelatedProducts({ id, title, eyebrow = "Productos relacionados", slugs }: RelatedProps) {
+  const items = await getProductsBySlugs(slugs);
   if (items.length === 0) return null;
 
   return (

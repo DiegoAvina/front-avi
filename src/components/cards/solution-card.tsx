@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { IconBadge } from "@/components/shared/icon";
-import { getSolutionHref } from "@/data/solutions";
+import { getSolutionHref } from "@/lib/routes";
 import type { Solution } from "@/types/content";
 
 type SolutionCardProps = {

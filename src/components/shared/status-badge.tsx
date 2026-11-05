@@ -1,4 +1,4 @@
-import { productStatusLabel } from "@/data/products";
+import { productStatusLabel } from "@/lib/content-labels";
 import type { ProductStatus } from "@/types/content";
 import { cn } from "@/lib/utils";
 
@@ -6,6 +6,7 @@ const statusStyles: Record<ProductStatus, string> = {
   in_development: "bg-warning/10 text-warning",
   beta: "bg-secondary/10 text-secondary",
   available: "bg-success/10 text-success",
+  discontinued: "bg-muted text-body",
 };
 
 export function StatusBadge({ status, className }: { status: ProductStatus; className?: string }) {
