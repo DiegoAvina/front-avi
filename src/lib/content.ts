@@ -104,7 +104,25 @@ export async function getServicesBySlugs(slugs: string[]): Promise<Service[]> {
 
 /* ─── Configuración pública del sitio ─── */
 
+/** Modo del sitio elegido en el panel (`App\Enums\SiteMode`). */
+export const SITE_MODES = ["live", "coming_soon", "maintenance", "temporarily_closed"] as const;
+
+export type SiteMode = (typeof SITE_MODES)[number];
+
+export type SiteStatus = {
+  mode: SiteMode;
+  message?: string;
+  /** Fecha ISO 8601 de lanzamiento o regreso estimado. */
+  until?: string;
+};
+
+/** Un valor desconocido o ausente se trata como sitio en línea. */
+export function toSiteMode(value: string | null | undefined): SiteMode {
+  return SITE_MODES.find((mode) => mode === value) ?? "live";
+}
+
 export type SiteSettings = {
+  status: SiteStatus;
   brandName: string;
   description: string;
   logoUrl?: string;
@@ -132,6 +150,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   const s = await fetchPublicSettings();
 
   return {
+    status: {
+      mode: toSiteMode(s.site_mode),
+      message: present(s.site_mode_message),
+      until: present(s.site_mode_until),
+    },
     brandName: present(s.brand_name) ?? siteConfig.fallbackBrandName,
     description: present(s.brand_description) ?? siteConfig.defaultDescription,
     logoUrl: present(s.brand_logo),

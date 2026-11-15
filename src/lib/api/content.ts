@@ -95,6 +95,9 @@ type ApiArticle = {
 
 /** Claves públicas de `GET /api/v1/settings/public` (null = no capturado). */
 export type ApiPublicSettings = Record<
+  | "site_mode"
+  | "site_mode_message"
+  | "site_mode_until"
   | "brand_name"
   | "brand_logo"
   | "brand_description"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getNavigation, getSiteSettings } from "@/lib/content";
 import { Container } from "./container";
@@ -15,6 +16,7 @@ export async function Header() {
         <Logo />
         <DesktopNav items={main} />
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Button asChild className="hidden sm:inline-flex">
             <Link href="/contacto">Contacto</Link>
           </Button>

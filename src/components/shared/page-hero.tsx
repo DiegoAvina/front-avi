@@ -19,6 +19,8 @@ type PageHeroProps = {
   meta?: React.ReactNode;
   /** Columna derecha opcional (visual o resumen). */
   aside?: React.ReactNode;
+  /** Fondo decorativo que reemplaza la retícula (p. ej. la escena 3D). */
+  background?: React.ReactNode;
   className?: string;
 };
 
@@ -32,11 +34,17 @@ export function PageHero({
   secondaryAction,
   meta,
   aside,
+  background,
   className,
 }: PageHeroProps) {
   return (
-    <section aria-labelledby="page-title" className={cn("relative overflow-hidden border-b border-border", className)}>
-      <div aria-hidden="true" className="bg-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
+    <section
+      aria-labelledby="page-title"
+      className={cn("relative overflow-hidden border-b border-border", background && "dark:bg-[#060a1f]", className)}
+    >
+      {background ?? (
+        <div aria-hidden="true" className="bg-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
+      )}
       <Container className={cn("relative py-14 sm:py-20", aside && "grid items-center gap-12 lg:grid-cols-12")}>
         <div className={cn(aside ? "lg:col-span-6" : "max-w-3xl")}>
           {breadcrumbs && (
@@ -44,7 +52,7 @@ export function PageHero({
               <Breadcrumbs items={breadcrumbs} />
             </div>
           )}
-          {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
+          {eyebrow && <p className={cn("eyebrow mb-4", background && "dark:text-[#b8f23a]")}>{eyebrow}</p>}
           {meta && <div className="mb-4">{meta}</div>}
           <h1 id="page-title" className="type-h1">
             {title}
@@ -53,7 +61,7 @@ export function PageHero({
           {(primaryAction || secondaryAction) && (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {primaryAction && (
-                <Button asChild size="lg">
+                <Button asChild size="lg" className={cn(background && "dark:shadow-[0_0_24px_rgb(79_216_240/0.35)]")}>
                   <Link href={primaryAction.href}>
                     {primaryAction.label}
                     <ArrowRight aria-hidden="true" />
@@ -61,7 +69,15 @@ export function PageHero({
                 </Button>
               )}
               {secondaryAction && (
-                <Button asChild size="lg" variant="outline">
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className={cn(
+                    background &&
+                      "dark:border-[#8b5cf6]/70 dark:bg-transparent dark:hover:border-[#a78bfa] dark:hover:bg-[#8b5cf6]/15",
+                  )}
+                >
                   <Link href={secondaryAction.href}>{secondaryAction.label}</Link>
                 </Button>
               )}

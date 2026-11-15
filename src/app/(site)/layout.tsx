@@ -1,8 +1,20 @@
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
+import { SiteStatusView } from "@/components/site-status/site-status-view";
+import { getSiteSettings } from "@/lib/content";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+/**
+ * Layout del sitio público. Si el panel puso el sitio en un modo distinto de
+ * "En línea", todas las rutas muestran solo la vista de estado.
+ */
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSiteSettings();
+
+  if (settings.status.mode !== "live") {
+    return <SiteStatusView settings={settings} />;
+  }
+
   return (
     <>
       <a

@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Modo oscuro por clase: <html class="dark"> (ver ThemeScript / ThemeToggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * ─────────────────────────────────────────────────────────────
  *  PALETA DE MARCA — única fuente de verdad.
@@ -50,6 +53,42 @@
   --body: var(--brand-text);
 
   --radius: 0.75rem;
+}
+
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  MODO OSCURO — mismos tokens semánticos con la paleta nocturna
+ *  (azul marino profundo, acentos cian / morado / lima).
+ * ─────────────────────────────────────────────────────────────
+ */
+.dark {
+  color-scheme: dark;
+
+  --brand-surface: #0d1433;
+
+  --background: #060a1f;
+  --foreground: #eef2ff;
+  --card: #0d1433;
+  --card-foreground: #eef2ff;
+  --popover: #0d1433;
+  --popover-foreground: #eef2ff;
+  /* Fondo de secciones destacadas (footer, CTA, tarjetas oscuras) */
+  --primary: #16214d;
+  --primary-foreground: #ffffff;
+  --secondary: #4fd8f0;
+  --secondary-foreground: #06102a;
+  --muted: #131c42;
+  --muted-foreground: #a9b4d0;
+  --accent: #131c42;
+  --accent-foreground: #eef2ff;
+  --highlight: #4fd8f0;
+  --destructive: #f87171;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --border: #1f2a55;
+  --input: #2c3870;
+  --ring: #4fd8f0;
+  --body: #a9b4d0;
 }
 
 @theme inline {
