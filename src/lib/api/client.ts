@@ -41,7 +41,7 @@ const TIMEOUT_MS = 10_000;
 
 export function getApiBaseUrl(): string {
   const baseUrl = process.env.API_URL?.trim().replace(/\/$/, "");
-  if (!baseUrl) throw new ApiError("http://127.0.0.1:3000/api/v1", 0, "");
+  if (!baseUrl) throw new ApiError("API_URL no está configurada.", 0, "");
   return baseUrl;
 }
 

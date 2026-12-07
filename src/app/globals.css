@@ -176,6 +176,17 @@
     cursor: pointer;
   }
 
+  /*
+   * Cambio de tema: ThemeToggle anima el nuevo tema como un círculo que se
+   * expande desde el botón (View Transitions). Se quita el fundido por defecto
+   * solo durante ese cambio para no afectar otras transiciones.
+   */
+  :root.theme-transition::view-transition-old(root),
+  :root.theme-transition::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

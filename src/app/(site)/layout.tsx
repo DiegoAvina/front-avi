@@ -1,6 +1,6 @@
+import { ChatLauncher } from "@/components/chatbot/chat-launcher";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { SiteStatusView } from "@/components/site-status/site-status-view";
 import { getSiteSettings } from "@/lib/content";
 
@@ -28,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       <Footer />
-      <WhatsAppButton />
+      <ChatLauncher />
     </>
   );
 }

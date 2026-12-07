@@ -28,14 +28,43 @@ export function ThemeToggle({ className }: { className?: string }) {
     return () => media.removeEventListener("change", onChange);
   }, []);
 
-  const toggle = () => {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
-    } catch {
-      // Sin almacenamiento: el cambio aplica solo a esta visita.
+  const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark");
+    const apply = () => {
+      root.classList.toggle("dark", next);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      } catch {
+        // Sin almacenamiento: el cambio aplica solo a esta visita.
+      }
+    };
+
+    // Sin soporte de View Transitions o con movimiento reducido: cambio inmediato.
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
     }
+
+    // El nuevo tema se esparce en círculo desde el botón (o desde el centro del
+    // botón si se activó con teclado) hasta cubrir la esquina más lejana.
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX || rect.left + rect.width / 2;
+    const y = event.clientY || rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    root.classList.add("theme-transition");
+    const transition = document.startViewTransition(apply);
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 650, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+        );
+      })
+      .catch(() => {});
+    transition.finished.finally(() => root.classList.remove("theme-transition"));
   };
 
   return (
